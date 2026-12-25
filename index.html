@@ -108,14 +108,67 @@
     padding: 9px 16px;
     font-size: 13px;
     white-space: nowrap;
+    flex-wrap: wrap;
   }
   .week-summary__item { display: flex; flex-direction: column; gap: 2px; }
   .week-summary__label { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
   .week-summary__value { font-size: 18px; font-weight: 700; }
-  .week-summary__value--profit { color: #4ade80; }
+  .week-summary__value--wooh { color: #fbbf24; }
+  .week-summary__value--goodpunk { color: #4ade80; }
   .week-summary__value--total { color: #93c5fd; }
 
-  /* название активной недели в сводке */
+  .week-summary__bank-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(255,255,255,.15);
+  }
+  .week-summary__bank { display: flex; flex-direction: column; gap: 2px; }
+  .week-summary__bank-row { display: flex; align-items: center; gap: 6px; }
+  .week-summary__bank-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fcd34d;
+    min-width: 60px;
+  }
+  .week-summary__bank-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 6px;
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .week-summary__bank-edit:hover { background: rgba(255,255,255,.3); }
+
+  .week-summary__bank-input {
+    width: 110px;
+    padding: 4px 8px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    border: 1px solid #93c5fd;
+    border-radius: 6px;
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    outline: none;
+  }
+  .week-summary__bank-input:focus { border-color: #fff; background: rgba(255,255,255,.22); }
+
+  .week-summary__reserve-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #a78bfa;
+    min-width: 60px;
+  }
+
   .week-summary__name-wrap {
     display: flex;
     align-items: center;
@@ -176,18 +229,9 @@
     user-select: none;
   }
   .week-tab:hover { border-color: #93c5fd; }
-  .week-tab--active {
-    background: #2b6cb0;
-    border-color: #2b6cb0;
-    color: #fff;
-  }
+  .week-tab--active { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
 
-  .week-tab__name {
-    max-width: 160px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+  .week-tab__name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .week-tab__input {
     width: 120px;
@@ -251,12 +295,7 @@
     margin-bottom: 10px;
   }
 
-  .sidebar__list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
+  .sidebar__list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
 
   .sidebar__item {
     position: relative;
@@ -289,7 +328,6 @@
     white-space: nowrap;
   }
   .sidebar__text--empty { color: #9ca3af; font-style: italic; }
-
   .sidebar__empty { font-size: 13px; color: #9ca3af; }
 
   .tooltip {
@@ -313,11 +351,7 @@
   .tooltip--visible { opacity: 1; transform: translateY(0); }
   .tooltip__num { font-weight: 700; color: #93c5fd; margin-right: 4px; }
 
-  .list {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
+  .list { display: flex; flex-direction: column; gap: 24px; }
 
   .calc {
     background: #ffffff;
@@ -336,12 +370,7 @@
     position: relative;
   }
 
-  .num-row {
-    display: flex;
-    align-items: center;
-    margin-bottom: 10px;
-    padding-right: 40px;
-  }
+  .num-row { display: flex; align-items: center; margin-bottom: 10px; padding-right: 40px; }
 
   .table-num {
     font-size: 12px;
@@ -459,12 +488,7 @@
     text-transform: uppercase;
     letter-spacing: .04em;
   }
-  .card__value {
-    font-size: 22px;
-    font-weight: 700;
-    margin-top: 4px;
-    color: #111827;
-  }
+  .card__value { font-size: 22px; font-weight: 700; margin-top: 4px; color: #111827; }
   .card--profit .card__value { color: #16a34a; }
   .card--commission .card__value { color: #dc2626; }
 
@@ -476,12 +500,7 @@
     border-radius: 12px;
     padding: 14px 16px;
   }
-  .split-grid {
-    margin-top: 10px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
+  .split-grid { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .split-field { display: flex; flex-direction: column; gap: 4px; }
   .split-field label {
     font-size: 11px;
@@ -501,10 +520,7 @@
     color: #111827;
     outline: none;
   }
-  .split-field input:focus {
-    border-color: #3182ce;
-    box-shadow: 0 0 0 3px rgba(49,130,206,.15);
-  }
+  .split-field input:focus { border-color: #3182ce; box-shadow: 0 0 0 3px rgba(49,130,206,.15); }
 
   .history {
     margin: 0 28px 28px;
@@ -521,13 +537,7 @@
     letter-spacing: .04em;
     margin-bottom: 8px;
   }
-  .history__list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 14px;
-  }
+  .history__list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
   .history__list li {
     display: flex;
     justify-content: space-between;
@@ -553,12 +563,7 @@
   .total__label { font-size: 13px; opacity: .8; }
   .total__value { font-size: 24px; font-weight: 700; }
 
-  .no-results {
-    text-align: center;
-    font-size: 15px;
-    color: #9ca3af;
-    padding: 20px;
-  }
+  .no-results { text-align: center; font-size: 15px; color: #9ca3af; padding: 20px; }
 
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
@@ -570,8 +575,9 @@
     .calc__body { padding: 18px 18px 4px; }
     .results, .history, .total { margin: 16px 18px 20px; }
     .calc__head { padding: 22px 18px; }
-    .week-summary { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .week-summary { width: 100%; justify-content: space-between; }
     .week-summary__name-wrap { border-right: none; padding-right: 0; }
+    .week-summary__bank-col { border-left: none; padding-left: 0; }
   }
 </style>
 </head>
@@ -596,12 +602,33 @@
       <button class="week-summary__edit" id="weekSummaryEdit" title="Переименовать неделю">✎</button>
     </div>
     <div class="week-summary__item">
-      <span class="week-summary__label">Прибыль за неделю</span>
-      <span class="week-summary__value week-summary__value--profit" id="weekProfit">0</span>
+      <span class="week-summary__label">Wooh за неделю</span>
+      <span class="week-summary__value week-summary__value--wooh" id="weekWooh">0</span>
+    </div>
+    <div class="week-summary__item">
+      <span class="week-summary__label">GoodPunk за неделю</span>
+      <span class="week-summary__value week-summary__value--goodpunk" id="weekGoodpunk">0</span>
     </div>
     <div class="week-summary__item">
       <span class="week-summary__label">Итог за неделю</span>
       <span class="week-summary__value week-summary__value--total" id="weekTotal">0</span>
+    </div>
+
+    <div class="week-summary__bank-col">
+      <div class="week-summary__bank">
+        <span class="week-summary__label">Банк</span>
+        <div class="week-summary__bank-row">
+          <span class="week-summary__bank-value" id="weekBankValue">0</span>
+          <button class="week-summary__bank-edit" id="weekBankEdit" title="Редактировать банк">✎</button>
+        </div>
+      </div>
+      <div class="week-summary__bank">
+        <span class="week-summary__label">Резерв</span>
+        <div class="week-summary__bank-row">
+          <span class="week-summary__reserve-value" id="weekReserveValue">0</span>
+          <button class="week-summary__bank-edit" id="weekReserveEdit" title="Редактировать резерв">✎</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -626,8 +653,13 @@
   const profitPct = { 1: 0.51, 3: 1.53, 5: 2.55, 7: 3.57 };
   const commissionPct = { 1: 1, 3: 3, 5: 5, 7: 7 };
 
+  const WOOH_SHARE = 0.35;
+  const GOODPUNK_SHARE = 0.65;
+
   let nextWeek = 1;
   let activeWeekId = null;
+  let bankEditing = false;
+  let reserveEditing = false;
 
   const weeks = [];
 
@@ -706,14 +738,14 @@
         </div>
 
         <div class="split-card">
-          <div class="card__label">Распределение прибыли (50/50)</div>
+          <div class="card__label">Распределение прибыли (Wooh 35% / GoodPunk 65%)</div>
           <div class="split-grid">
             <div class="split-field">
-              <label>Wooh</label>
+              <label>Wooh (35%)</label>
               <input class="wooh" type="text" readonly value="0">
             </div>
             <div class="split-field">
-              <label>GoodPunk</label>
+              <label>GoodPunk (65%)</label>
               <input class="goodpunk" type="text" readonly value="0">
             </div>
           </div>
@@ -750,6 +782,8 @@
 
     wrap._profit = 0;
     wrap._total = 0;
+    wrap._wooh = 0;
+    wrap._goodpunk = 0;
 
     function renderHistory() {
       historyListEl.innerHTML = '';
@@ -795,12 +829,15 @@
       commissionSumEl.textContent = fmt(Math.round(commissionSum * 100) / 100);
       totalEl.textContent = fmt(Math.round(total * 100) / 100);
 
-      const half = profit / 2;
-      woohEl.value = fmt(Math.round(half * 100) / 100);
-      goodpunkEl.value = fmt(Math.round(half * 100) / 100);
+      const wooh = profit * WOOH_SHARE;
+      const goodpunk = profit * GOODPUNK_SHARE;
+      woohEl.value = fmt(Math.round(wooh * 100) / 100);
+      goodpunkEl.value = fmt(Math.round(goodpunk * 100) / 100);
 
       wrap._profit = profit;
       wrap._total = total;
+      wrap._wooh = wooh;
+      wrap._goodpunk = goodpunk;
 
       renderHistory();
       updateWeekSummary();
@@ -839,10 +876,8 @@
   const searchClear = document.getElementById('searchClear');
   const noResults = document.getElementById('noResults');
   const tooltip = document.getElementById('tooltip');
-  const weekProfitEl = document.getElementById('weekProfit');
-  const weekTotalEl = document.getElementById('weekTotal');
-  const weekSummaryName = document.getElementById('weekSummaryName');
-  const weekSummaryEdit = document.getElementById('weekSummaryEdit');
+
+  const getEl = id => document.getElementById(id);
 
   function updateWeekSummary() {
     const week = weeks.find(w => w.id === activeWeekId);
@@ -851,10 +886,115 @@
     const sumProfit = week.calcs.reduce((s, c) => s + (c._profit || 0), 0);
     const sumTotal = week.calcs.reduce((s, c) => s + (c._total || 0), 0);
 
-    weekProfitEl.textContent = fmt(Math.round(sumProfit * 100) / 100);
-    weekTotalEl.textContent = fmt(Math.round(sumTotal * 100) / 100);
-    weekSummaryName.textContent = week.name;
+    const weekWooh = sumProfit * WOOH_SHARE;
+    const weekGoodpunk = sumProfit * GOODPUNK_SHARE;
+
+    const woohEl = getEl('weekWooh');
+    const gpEl = getEl('weekGoodpunk');
+    const totalEl = getEl('weekTotal');
+    const bankValEl = getEl('weekBankValue');
+    const reserveValEl = getEl('weekReserveValue');
+
+    if (woohEl) woohEl.textContent = fmt(Math.round(weekWooh * 100) / 100);
+    if (gpEl) gpEl.textContent = fmt(Math.round(weekGoodpunk * 100) / 100);
+
+    if (totalEl) totalEl.textContent = fmt(Math.round(sumTotal * 100) / 100);
+
+    if (!bankEditing && bankValEl) {
+      bankValEl.textContent = fmt(Math.round((week.bank ?? 0) * 100) / 100);
+    }
+
+    if (!reserveEditing && reserveValEl) {
+      reserveValEl.textContent = fmt(Math.round((week.reserve ?? 0) * 100) / 100);
+    }
+
+    const nameEl = getEl('weekSummaryName');
+    if (nameEl) nameEl.textContent = week.name;
   }
+
+  function setupNumericEditor({ editId, valueId, field, cssValueClass }) {
+    document.getElementById(editId).addEventListener('click', () => {
+      const week = weeks.find(w => w.id === activeWeekId);
+      if (!week) return;
+
+      const isBank = field === 'bank';
+      if (isBank && bankEditing) return;
+      if (!isBank && reserveEditing) return;
+
+      if (isBank) bankEditing = true;
+      else reserveEditing = true;
+
+      const valEl = getEl(valueId);
+      const editBtn = getEl(editId);
+      if (!valEl || !editBtn) {
+        if (isBank) bankEditing = false;
+        else reserveEditing = false;
+        return;
+      }
+
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.step = '100';
+      input.className = 'week-summary__bank-input';
+      input.value = week[field] ?? 0;
+
+      valEl.replaceWith(input);
+      editBtn.style.display = 'none';
+      input.focus();
+      input.select();
+
+      let finished = false;
+
+      function finish(save) {
+        if (finished) return;
+        finished = true;
+
+        if (isBank) bankEditing = false;
+        else reserveEditing = false;
+
+        if (save) {
+          week[field] = parseFloat(input.value) || 0;
+        }
+
+        const span = document.createElement('span');
+        span.className = cssValueClass;
+        span.id = valueId;
+        span.textContent = fmt(Math.round((week[field] ?? 0) * 100) / 100);
+
+        input.replaceWith(span);
+        editBtn.style.display = '';
+
+        updateWeekSummary();
+      }
+
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          finish(true);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          finish(false);
+        }
+      });
+
+      input.addEventListener('blur', () => finish(true));
+    });
+  }
+
+  setupNumericEditor({
+    editId: 'weekBankEdit',
+    valueId: 'weekBankValue',
+    field: 'bank',
+    cssValueClass: 'week-summary__bank-value'
+  });
+
+  setupNumericEditor({
+    editId: 'weekReserveEdit',
+    valueId: 'weekReserveValue',
+    field: 'reserve',
+    cssValueClass: 'week-summary__reserve-value'
+  });
 
   function showTooltip(text, num, x, y) {
     tooltip.innerHTML = `<span class="tooltip__num">№ ${num}</span>${text}`;
@@ -914,7 +1054,6 @@
     });
   }
 
-  // вкладки недель: название, карандаш, крестик
   function renderWeeks() {
     weeksTabs.innerHTML = '';
     weeks.forEach(w => {
@@ -951,13 +1090,11 @@
         removeWeek(w.id);
       });
 
-      // карандаш — переименование
       editBtn.addEventListener('click', e => {
         e.stopPropagation();
         startRenameWeek(w, tab, nameSpan);
       });
 
-      // двойной клик по названию — тоже переименование
       nameSpan.addEventListener('dblclick', e => {
         e.stopPropagation();
         startRenameWeek(w, tab, nameSpan);
@@ -1007,19 +1144,21 @@
     input.addEventListener('dblclick', e => e.stopPropagation());
   }
 
-  // переименование из сводки (активная неделя)
-  weekSummaryEdit.addEventListener('click', () => {
+  document.getElementById('weekSummaryEdit').addEventListener('click', () => {
     const week = weeks.find(w => w.id === activeWeekId);
     if (!week) return;
 
-    const oldText = weekSummaryName.textContent;
+    const nameEl = getEl('weekSummaryName');
+    const editBtn = getEl('weekSummaryEdit');
+    if (!nameEl || !editBtn) return;
+
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'week-summary__input';
     input.value = week.name;
 
-    weekSummaryName.replaceWith(input);
-    weekSummaryEdit.style.display = 'none';
+    nameEl.replaceWith(input);
+    editBtn.style.display = 'none';
     input.focus();
     input.select();
 
@@ -1040,12 +1179,9 @@
       span.textContent = week.name;
 
       input.replaceWith(span);
-      weekSummaryEdit.style.display = '';
+      editBtn.style.display = '';
       renderWeeks();
       updateWeekSummary();
-
-      // перепривязываем ссылку
-      weekSummaryName = span;
     }
 
     input.addEventListener('keydown', e => {
@@ -1101,6 +1237,8 @@
       id,
       name: 'Неделя ' + nextWeek++,
       nextNum: 1,
+      bank: 0,
+      reserve: 0,
       calcs: []
     };
     weeks.push(week);
@@ -1133,12 +1271,13 @@
     noResults.style.display = visibleCount ? 'none' : 'block';
   }
 
+  // старт: первая неделя и первая таблица — всё обнулено
   addWeek();
   const firstWeek = weeks[0];
   const firstCalc = createCalculator(firstWeek, {
-    title: 'Калькулятор прибыли',
-    buy: 100000,
-    sell: 200000,
+    title: '',
+    buy: '',
+    sell: '',
     days: '1'
   });
   firstWeek.calcs.push(firstCalc);
