@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькуляторы прибыли — по неделям</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+    color: #1f2328;
+  }
+
+  .topbar {
+    max-width: 1080px;
+    margin: 0 auto 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .search-wrap { display: flex; gap: 8px; }
+
+  .search-input {
+    flex: 1;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: #fff;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .search-input:focus {
+    border-color: #3182ce;
+    box-shadow: 0 0 0 3px rgba(49,130,206,.15);
+  }
+
+  .search-clear {
+    padding: 0 14px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: #fff;
+    color: #6b7280;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .search-clear:hover { background: #f3f4f6; }
+
+  .top-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  .btn:active { transform: scale(.98); }
+
+  .btn--primary { color: #fff; background: #2b6cb0; }
+  .btn--primary:hover { background: #2c5282; }
+
+  .btn--week { color: #2b6cb0; background: #e6f0fa; }
+  .btn--week:hover { background: #d6e6f7; }
+
+  .weeks-bar {
+    max-width: 1080px;
+    margin: 0 auto 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .weeks {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .week-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #1f2937;
+    color: #fff;
+    border-radius: 12px;
+    padding: 9px 16px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .week-summary__item { display: flex; flex-direction: column; gap: 2px; }
+  .week-summary__label { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+  .week-summary__value { font-size: 18px; font-weight: 700; }
+  .week-summary__value--profit { color: #4ade80; }
+  .week-summary__value--total { color: #93c5fd; }
+
+  /* название активной недели в сводке */
+  .week-summary__name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 12px;
+    border-right: 1px solid rgba(255,255,255,.15);
+  }
+  .week-summary__name {
+    font-size: 14px;
+    font-weight: 700;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .week-summary__edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 6px;
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .week-summary__edit:hover { background: rgba(255,255,255,.3); }
+
+  .week-summary__input {
+    width: 130px;
+    padding: 3px 6px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    border: 1px solid #93c5fd;
+    border-radius: 6px;
+    outline: none;
+    color: #111827;
+    background: #fff;
+  }
+
+  .week-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px 9px 14px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+  }
+  .week-tab:hover { border-color: #93c5fd; }
+  .week-tab--active {
+    background: #2b6cb0;
+    border-color: #2b6cb0;
+    color: #fff;
+  }
+
+  .week-tab__name {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .week-tab__input {
+    width: 120px;
+    padding: 2px 6px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    border: 1px solid #93c5fd;
+    border-radius: 6px;
+    outline: none;
+    color: #111827;
+    background: #fff;
+  }
+
+  .week-tab__edit,
+  .week-tab__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: rgba(0,0,0,.08);
+    color: inherit;
+    font-size: 12px;
+    line-height: 1;
+    border: none;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .week-tab--active .week-tab__edit,
+  .week-tab--active .week-tab__remove { background: rgba(255,255,255,.25); }
+  .week-tab__edit:hover,
+  .week-tab__remove:hover { background: rgba(0,0,0,.18); }
+
+  .layout {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 16px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.05);
+    padding: 14px;
+  }
+
+  .sidebar__title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 10px;
+  }
+
+  .sidebar__list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s;
+    font-size: 13px;
+  }
+  .sidebar__item:hover { background: #f3f4f6; }
+
+  .sidebar__num {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: #3182ce;
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .sidebar__text {
+    color: #374151;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sidebar__text--empty { color: #9ca3af; font-style: italic; }
+
+  .sidebar__empty { font-size: 13px; color: #9ca3af; }
+
+  .tooltip {
+    position: fixed;
+    z-index: 9999;
+    max-width: 280px;
+    padding: 8px 10px;
+    background: #111827;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.4;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,.2);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .12s, transform .12s;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .tooltip--visible { opacity: 1; transform: translateY(0); }
+  .tooltip__num { font-weight: 700; color: #93c5fd; margin-right: 4px; }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .calc {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+    width: 100%;
+    overflow: hidden;
+    scroll-margin-top: 16px;
+  }
+  .calc--hidden { display: none; }
+
+  .calc__head {
+    padding: 22px 28px;
+    background: linear-gradient(135deg, #2b6cb0, #3182ce);
+    color: #fff;
+    position: relative;
+  }
+
+  .num-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-right: 40px;
+  }
+
+  .table-num {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.2);
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  .date-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+
+  .date-input {
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 8px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 6px 10px;
+    outline: none;
+    transition: border-color .15s, background .15s;
+    color-scheme: dark;
+  }
+  .date-input:focus { border-color: #fff; background: rgba(255,255,255,.22); }
+  .date-input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .9; cursor: pointer; }
+
+  .calc__title {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255,255,255,.35);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    font-family: inherit;
+    padding: 4px 2px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .calc__title::placeholder { color: rgba(255,255,255,.6); }
+  .calc__title:focus { border-bottom-color: #fff; }
+
+  .calc__head p { font-size: 13px; opacity: .85; margin-top: 6px; }
+
+  .remove-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,.18);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .remove-btn:hover { background: rgba(255,255,255,.32); }
+
+  .calc__body { padding: 24px 28px 8px; }
+
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .field input,
+  .field select {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus,
+  .field select:focus {
+    outline: none;
+    border-color: #3182ce;
+    box-shadow: 0 0 0 3px rgba(49,130,206,.15);
+  }
+
+  .hint { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+
+  .results {
+    margin: 18px 28px 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .card {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .card__label {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .card__value {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 4px;
+    color: #111827;
+  }
+  .card--profit .card__value { color: #16a34a; }
+  .card--commission .card__value { color: #dc2626; }
+
+  .split-card {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .split-grid {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .split-field { display: flex; flex-direction: column; gap: 4px; }
+  .split-field label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .split-field input {
+    padding: 8px 10px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #111827;
+    outline: none;
+  }
+  .split-field input:focus {
+    border-color: #3182ce;
+    box-shadow: 0 0 0 3px rgba(49,130,206,.15);
+  }
+
+  .history {
+    margin: 0 28px 28px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: #f8fafc;
+  }
+  .history__title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 8px;
+  }
+  .history__list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .history__list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 10px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+  }
+  .history__list .c { color: #dc2626; font-weight: 600; }
+  .history__empty { font-size: 13px; color: #9ca3af; }
+
+  .total {
+    margin: 0 28px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #1f2937;
+    color: #fff;
+    border-radius: 12px;
+  }
+  .total__label { font-size: 13px; opacity: .8; }
+  .total__value { font-size: 24px; font-weight: 700; }
+
+  .no-results {
+    text-align: center;
+    font-size: 15px;
+    color: #9ca3af;
+    padding: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+  }
+
+  @media (max-width: 640px) {
+    .row, .results, .split-grid { grid-template-columns: 1fr; }
+    .calc__body { padding: 18px 18px 4px; }
+    .results, .history, .total { margin: 16px 18px 20px; }
+    .calc__head { padding: 22px 18px; }
+    .week-summary { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .week-summary__name-wrap { border-right: none; padding-right: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="search-wrap">
+    <input class="search-input" id="searchInput" type="text" placeholder="Поиск по номеру таблицы (например, 2)">
+    <button class="search-clear" id="searchClear" type="button">✕</button>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn--week" id="addWeekBtn">＋ Новая неделя</button>
+    <button class="btn btn--primary" id="addBtn">＋ Добавить таблицу</button>
+  </div>
+</div>
+
+<div class="weeks-bar">
+  <div class="weeks" id="weeksTabs"></div>
+  <div class="week-summary" id="weekSummary">
+    <div class="week-summary__name-wrap">
+      <span class="week-summary__name" id="weekSummaryName"></span>
+      <button class="week-summary__edit" id="weekSummaryEdit" title="Переименовать неделю">✎</button>
+    </div>
+    <div class="week-summary__item">
+      <span class="week-summary__label">Прибыль за неделю</span>
+      <span class="week-summary__value week-summary__value--profit" id="weekProfit">0</span>
+    </div>
+    <div class="week-summary__item">
+      <span class="week-summary__label">Итог за неделю</span>
+      <span class="week-summary__value week-summary__value--total" id="weekTotal">0</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar__title">Справочник</div>
+    <ul class="sidebar__list" id="sidebarList"></ul>
+  </aside>
+
+  <div>
+    <div class="list" id="list"></div>
+    <div class="no-results" id="noResults" style="display:none;">Таблица с таким номером не найдена</div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+  const fmt = n => n.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+
+  const profitPct = { 1: 0.51, 3: 1.53, 5: 2.55, 7: 3.57 };
+  const commissionPct = { 1: 1, 3: 3, 5: 5, 7: 7 };
+
+  let nextWeek = 1;
+  let activeWeekId = null;
+
+  const weeks = [];
+
+  function todayISO() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${m}-${day}`;
+  }
+
+  function createCalculator(week, defaults = {}) {
+    const {
+      title = '',
+      buy = '',
+      sell = '',
+      days = '1',
+      date = todayISO()
+    } = defaults;
+
+    const number = week.nextNum++;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'calc';
+    wrap.dataset.num = number;
+
+    wrap.innerHTML = `
+      <div class="calc__head">
+        <div class="num-row">
+          <span class="table-num">№ ${number}</span>
+        </div>
+        <div class="date-row">
+          <input class="date-input" type="date" value="${date}">
+        </div>
+        <input class="calc__title" type="text" value="${title}" placeholder="Введите заголовок">
+        <p>Enter сохраняет «Куплено за» и «Продано за»</p>
+        <button class="remove-btn" title="Удалить таблицу">×</button>
+      </div>
+
+      <div class="calc__body">
+        <div class="row">
+          <div class="field">
+            <label>Куплено за</label>
+            <input class="buy" type="number" value="${buy}" min="0" step="100" placeholder="0">
+          </div>
+          <div class="field">
+            <label>Продано за</label>
+            <input class="sell" type="number" value="${sell}" min="0" step="100" placeholder="0">
+          </div>
+          <div class="field">
+            <label>Дней</label>
+            <select class="days">
+              <option value="1"${days === '1' ? ' selected' : ''}>1</option>
+              <option value="3"${days === '3' ? ' selected' : ''}>3</option>
+              <option value="5"${days === '5' ? ' selected' : ''}>5</option>
+              <option value="7"${days === '7' ? ' selected' : ''}>7</option>
+            </select>
+          </div>
+        </div>
+        <div class="hint">Нажмите Enter в поле цены, чтобы сохранить значение в расчёт.</div>
+      </div>
+
+      <div class="results">
+        <div class="card card--profit">
+          <div class="card__label">Прибыль</div>
+          <div class="card__value profit">0</div>
+        </div>
+
+        <div class="card card--commission">
+          <div class="card__label">Комиссия (текущая)</div>
+          <div class="card__value commission">0</div>
+        </div>
+
+        <div class="card">
+          <div class="card__label">Комиссий накоплено</div>
+          <div class="card__value commissionSum">0</div>
+        </div>
+
+        <div class="split-card">
+          <div class="card__label">Распределение прибыли (50/50)</div>
+          <div class="split-grid">
+            <div class="split-field">
+              <label>Wooh</label>
+              <input class="wooh" type="text" readonly value="0">
+            </div>
+            <div class="split-field">
+              <label>GoodPunk</label>
+              <input class="goodpunk" type="text" readonly value="0">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="history">
+        <div class="history__title">История сохранённых значений «Продано за»</div>
+        <ul class="history__list"></ul>
+      </div>
+
+      <div class="total">
+        <div>
+          <div class="total__label">Итоговая стоимость (прибыль − все комиссии)</div>
+        </div>
+        <div class="total__value total">0</div>
+      </div>
+    `;
+
+    const buyEl = wrap.querySelector('.buy');
+    const sellEl = wrap.querySelector('.sell');
+    const daysEl = wrap.querySelector('.days');
+    const profitEl = wrap.querySelector('.profit');
+    const commissionEl = wrap.querySelector('.commission');
+    const commissionSumEl = wrap.querySelector('.commissionSum');
+    const totalEl = wrap.querySelector('.total');
+    const woohEl = wrap.querySelector('.wooh');
+    const goodpunkEl = wrap.querySelector('.goodpunk');
+    const historyListEl = wrap.querySelector('.history__list');
+
+    let history = [];
+    let lastSell = null;
+    let priceChanged = false;
+
+    wrap._profit = 0;
+    wrap._total = 0;
+
+    function renderHistory() {
+      historyListEl.innerHTML = '';
+      if (history.length === 0) {
+        historyListEl.innerHTML = '<li class="history__empty">Пока нет сохранённых значений</li>';
+        return;
+      }
+      history.forEach((item, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span>#${i + 1} · Продано: ${fmt(item.sell)} · дней: ${item.days}</span>
+          <span class="c">−${fmt(Math.round(item.commission * 100) / 100)}</span>
+        `;
+        historyListEl.appendChild(li);
+      });
+    }
+
+    function saveAndCalc() {
+      const buy = parseFloat(buyEl.value) || 0;
+      const sell = parseFloat(sellEl.value) || 0;
+      const days = parseInt(daysEl.value, 10);
+
+      const profit = (sell - buy) * (1 - profitPct[days] / 100);
+      const commission = sell * commissionPct[days] / 100;
+
+      if (lastSell === null && sell !== 0) {
+        lastSell = sell;
+        history.push({ sell, days, commission });
+      } else if (sell !== lastSell && sell !== 0) {
+        priceChanged = true;
+        lastSell = sell;
+        history.push({ sell, days, commission });
+      } else if (history.length > 0) {
+        history[history.length - 1].days = days;
+        history[history.length - 1].commission = commission;
+      }
+
+      const commissionSum = history.reduce((s, h) => s + h.commission, 0);
+      const total = priceChanged ? profit - commissionSum : profit - commission;
+
+      profitEl.textContent = fmt(Math.round(profit * 100) / 100);
+      commissionEl.textContent = fmt(Math.round(commission * 100) / 100);
+      commissionSumEl.textContent = fmt(Math.round(commissionSum * 100) / 100);
+      totalEl.textContent = fmt(Math.round(total * 100) / 100);
+
+      const half = profit / 2;
+      woohEl.value = fmt(Math.round(half * 100) / 100);
+      goodpunkEl.value = fmt(Math.round(half * 100) / 100);
+
+      wrap._profit = profit;
+      wrap._total = total;
+
+      renderHistory();
+      updateWeekSummary();
+    }
+
+    [buyEl, sellEl].forEach(el => {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          saveAndCalc();
+          el.blur();
+        }
+      });
+    });
+
+    daysEl.addEventListener('change', saveAndCalc);
+
+    wrap.querySelector('.remove-btn').addEventListener('click', () => {
+      const w = weeks.find(wk => wk.calcs.includes(wrap));
+      if (w) {
+        w.calcs = w.calcs.filter(c => c !== wrap);
+      }
+      wrap.remove();
+      renderSidebar();
+      updateWeekSummary();
+    });
+
+    saveAndCalc();
+    return wrap;
+  }
+
+  const weeksTabs = document.getElementById('weeksTabs');
+  const list = document.getElementById('list');
+  const sidebarList = document.getElementById('sidebarList');
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  const noResults = document.getElementById('noResults');
+  const tooltip = document.getElementById('tooltip');
+  const weekProfitEl = document.getElementById('weekProfit');
+  const weekTotalEl = document.getElementById('weekTotal');
+  const weekSummaryName = document.getElementById('weekSummaryName');
+  const weekSummaryEdit = document.getElementById('weekSummaryEdit');
+
+  function updateWeekSummary() {
+    const week = weeks.find(w => w.id === activeWeekId);
+    if (!week) return;
+
+    const sumProfit = week.calcs.reduce((s, c) => s + (c._profit || 0), 0);
+    const sumTotal = week.calcs.reduce((s, c) => s + (c._total || 0), 0);
+
+    weekProfitEl.textContent = fmt(Math.round(sumProfit * 100) / 100);
+    weekTotalEl.textContent = fmt(Math.round(sumTotal * 100) / 100);
+    weekSummaryName.textContent = week.name;
+  }
+
+  function showTooltip(text, num, x, y) {
+    tooltip.innerHTML = `<span class="tooltip__num">№ ${num}</span>${text}`;
+    tooltip.classList.add('tooltip--visible');
+    const pad = 12;
+    const rect = tooltip.getBoundingClientRect();
+    let left = x + pad;
+    let top = y + pad;
+    if (left + rect.width > window.innerWidth - 8) left = window.innerWidth - rect.width - 8;
+    if (top + rect.height > window.innerHeight - 8) top = y - rect.height - pad;
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = top + 'px';
+  }
+
+  function hideTooltip() {
+    tooltip.classList.remove('tooltip--visible');
+  }
+
+  function renderSidebar() {
+    sidebarList.innerHTML = '';
+    const week = weeks.find(w => w.id === activeWeekId);
+    if (!week) return;
+
+    if (week.calcs.length === 0) {
+      sidebarList.innerHTML = '<li class="sidebar__empty">Таблиц пока нет</li>';
+      return;
+    }
+
+    week.calcs.forEach(calc => {
+      const num = calc.dataset.num;
+      const titleInput = calc.querySelector('.calc__title');
+      const title = titleInput.value.trim();
+      const displayTitle = title || 'Без названия';
+
+      const li = document.createElement('li');
+      li.className = 'sidebar__item';
+      li.innerHTML = `
+        <span class="sidebar__num">№ ${num}</span>
+        <span class="sidebar__text${title ? '' : ' sidebar__text--empty'}">${displayTitle}</span>
+      `;
+
+      li.title = `№ ${num} — ${displayTitle}`;
+
+      li.addEventListener('click', () => {
+        calc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      li.addEventListener('mouseenter', e => {
+        showTooltip(displayTitle, num, e.clientX, e.clientY);
+      });
+      li.addEventListener('mousemove', e => {
+        showTooltip(displayTitle, num, e.clientX, e.clientY);
+      });
+      li.addEventListener('mouseleave', hideTooltip);
+
+      sidebarList.appendChild(li);
+    });
+  }
+
+  // вкладки недель: название, карандаш, крестик
+  function renderWeeks() {
+    weeksTabs.innerHTML = '';
+    weeks.forEach(w => {
+      const tab = document.createElement('div');
+      tab.className = 'week-tab' + (w.id === activeWeekId ? ' week-tab--active' : '');
+      tab.dataset.id = w.id;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'week-tab__name';
+      nameSpan.textContent = w.name;
+      nameSpan.title = 'Двойной клик — переименовать';
+
+      const editBtn = document.createElement('button');
+      editBtn.className = 'week-tab__edit';
+      editBtn.title = 'Переименовать неделю';
+      editBtn.textContent = '✎';
+
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'week-tab__remove';
+      removeBtn.title = 'Удалить неделю';
+      removeBtn.textContent = '×';
+
+      tab.appendChild(nameSpan);
+      tab.appendChild(editBtn);
+      tab.appendChild(removeBtn);
+
+      tab.addEventListener('click', e => {
+        if (e.target === removeBtn || e.target === editBtn) return;
+        switchWeek(w.id);
+      });
+
+      removeBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        removeWeek(w.id);
+      });
+
+      // карандаш — переименование
+      editBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        startRenameWeek(w, tab, nameSpan);
+      });
+
+      // двойной клик по названию — тоже переименование
+      nameSpan.addEventListener('dblclick', e => {
+        e.stopPropagation();
+        startRenameWeek(w, tab, nameSpan);
+      });
+
+      weeksTabs.appendChild(tab);
+    });
+  }
+
+  function startRenameWeek(week, tab, nameSpan) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'week-tab__input';
+    input.value = week.name;
+
+    nameSpan.replaceWith(input);
+    input.focus();
+    input.select();
+
+    let finished = false;
+
+    function finish(save) {
+      if (finished) return;
+      finished = true;
+
+      if (save) {
+        const val = input.value.trim();
+        if (val) week.name = val;
+      }
+      renderWeeks();
+      updateWeekSummary();
+    }
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        finish(true);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        finish(false);
+      }
+    });
+
+    input.addEventListener('blur', () => finish(true));
+
+    input.addEventListener('click', e => e.stopPropagation());
+    input.addEventListener('dblclick', e => e.stopPropagation());
+  }
+
+  // переименование из сводки (активная неделя)
+  weekSummaryEdit.addEventListener('click', () => {
+    const week = weeks.find(w => w.id === activeWeekId);
+    if (!week) return;
+
+    const oldText = weekSummaryName.textContent;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'week-summary__input';
+    input.value = week.name;
+
+    weekSummaryName.replaceWith(input);
+    weekSummaryEdit.style.display = 'none';
+    input.focus();
+    input.select();
+
+    let finished = false;
+
+    function finish(save) {
+      if (finished) return;
+      finished = true;
+
+      if (save) {
+        const val = input.value.trim();
+        if (val) week.name = val;
+      }
+
+      const span = document.createElement('span');
+      span.className = 'week-summary__name';
+      span.id = 'weekSummaryName';
+      span.textContent = week.name;
+
+      input.replaceWith(span);
+      weekSummaryEdit.style.display = '';
+      renderWeeks();
+      updateWeekSummary();
+
+      // перепривязываем ссылку
+      weekSummaryName = span;
+    }
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        finish(true);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        finish(false);
+      }
+    });
+
+    input.addEventListener('blur', () => finish(true));
+  });
+
+  function switchWeek(id) {
+    activeWeekId = id;
+    renderWeeks();
+    renderActiveWeek();
+  }
+
+  function renderActiveWeek() {
+    list.innerHTML = '';
+    const week = weeks.find(w => w.id === activeWeekId);
+    if (!week) return;
+
+    week.calcs.forEach(calc => list.appendChild(calc));
+    renderSidebar();
+    filter();
+    updateWeekSummary();
+  }
+
+  function removeWeek(id) {
+    if (weeks.length === 1) return;
+    const idx = weeks.findIndex(w => w.id === id);
+    if (idx === -1) return;
+
+    const week = weeks[idx];
+    week.calcs.forEach(c => c.remove());
+    weeks.splice(idx, 1);
+
+    if (activeWeekId === id) {
+      const next = weeks[Math.max(0, idx - 1)];
+      activeWeekId = next.id;
+    }
+    renderWeeks();
+    renderActiveWeek();
+  }
+
+  function addWeek() {
+    const id = 'week-' + Date.now() + '-' + nextWeek;
+    const week = {
+      id,
+      name: 'Неделя ' + nextWeek++,
+      nextNum: 1,
+      calcs: []
+    };
+    weeks.push(week);
+    switchWeek(id);
+    return week;
+  }
+
+  function filter() {
+    const q = searchInput.value.trim();
+    const week = weeks.find(w => w.id === activeWeekId);
+    if (!week) return;
+
+    let visibleCount = 0;
+    if (!q) {
+      week.calcs.forEach(c => c.classList.remove('calc--hidden'));
+      noResults.style.display = 'none';
+      return;
+    }
+
+    week.calcs.forEach(c => {
+      const num = c.dataset.num;
+      if (num === q || num.includes(q)) {
+        c.classList.remove('calc--hidden');
+        visibleCount++;
+      } else {
+        c.classList.add('calc--hidden');
+      }
+    });
+
+    noResults.style.display = visibleCount ? 'none' : 'block';
+  }
+
+  addWeek();
+  const firstWeek = weeks[0];
+  const firstCalc = createCalculator(firstWeek, {
+    title: 'Калькулятор прибыли',
+    buy: 100000,
+    sell: 200000,
+    days: '1'
+  });
+  firstWeek.calcs.push(firstCalc);
+  renderActiveWeek();
+
+  document.getElementById('addBtn').addEventListener('click', () => {
+    const week = weeks.find(w => w.id === activeWeekId);
+    if (!week) return;
+    const el = createCalculator(week);
+    week.calcs.unshift(el);
+    list.prepend(el);
+    renderSidebar();
+    updateWeekSummary();
+    el.querySelector('.calc__title').focus();
+  });
+
+  document.getElementById('addWeekBtn').addEventListener('click', () => {
+    const week = addWeek();
+    const el = createCalculator(week);
+    week.calcs.push(el);
+    list.appendChild(el);
+    renderSidebar();
+    updateWeekSummary();
+    el.querySelector('.calc__title').focus();
+  });
+
+  searchInput.addEventListener('input', filter);
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    filter();
+    searchInput.focus();
+  });
+
+  list.addEventListener('input', e => {
+    if (e.target.classList.contains('calc__title')) {
+      renderSidebar();
+    }
+  });
+</script>
+
+</body>
+</html>
